@@ -276,6 +276,7 @@
                 </div>
             </SubPage>
         </div>
+        <Toast/>
     </main>
 </template>
 
@@ -284,21 +285,18 @@
         middleware: ["create"],
     });
 
-    // Firestore
-    import { collection, addDoc } from 'firebase/firestore';
-
-    // Load firebase collection
-    const { firestore } = useFirebase();
-    const myCollection = collection(firestore, "posts");
+    // Pinia
+    import { useToastStore } from '~/stores/toast';
+    const toastStore = useToastStore();
 
     // Common
-    import { handleTimeBlockArr } from '~/utils/common';
+    import { emailValidChk } from '~/utils/common';
 
     // Query
     import type { LocationQuery, LocationQueryValue } from '#vue-router';
 
     // Types
-    import type { Time, State } from '~/utils/global.d';
+    import type { State } from '~/utils/global.d';
 
     // Vue date picker
     import VueDatePicker from '@vuepic/vue-datepicker';
@@ -307,11 +305,6 @@
     // Route
     const route = useRoute();
     const router = useRouter();
-
-    interface Table {
-        date: string | Date,
-        times: Time[]
-    }
 
     interface States {
         query: LocationQueryValue | LocationQueryValue[],
@@ -481,6 +474,9 @@
                     } else {
                         email.value.focus();
                     }
+                } else if (!emailValidChk(states.email)) {
+                    states.emailState = { type: "error", msg: "이메일 형식이 올바르지 않아요." }
+                    email.value.focus();
                 } else {
                     // Init creation
                     await handleCreate();
@@ -624,6 +620,7 @@
 
     /** Trigger create event */
     const handleCreate = async () => {
+        if (states.isLoading) return;
         states.isLoading = true;
 
         // 날짜순 정렬
@@ -637,41 +634,24 @@
             newDates.push(dateStr);
         }
         
-        // 테이블 생성
-        const thisTable = [];
-        const thisTime = handleTimeBlockArr(states.startTime, states.endTime);
-        for (let i = 0; i < newDates.length; i++) {
-            let obj: Table = { date: newDates[i], times: [] };
-            for (let j = 0; j < thisTime.length; j++) {
-                obj.times.push({
-                    time: thisTime[j],
-                    selected: []
-                });
-            }
-            thisTable.push(obj);
-        }
-
-        // 데이터 생성
-        const data = {
-            title: states.title === "" ? "제목없음" : states.title,
-            dates: newDates,
-            end_date: new Date(newDates[newDates.length-1]).getTime(),
-            start_time: states.startTime,
-            end_time: states.endTime,
-            emails: states.email === "" ? [] : [states.email],
-            email_sent: false,
-            allow_email: states.email === "" ? false : states.allowEmail,
-            partywons: [],
-            tables: thisTable,
-            capacity: Number(states.capacity),
-            allow_capacity: states.capacity === "" ? false : states.allowCapacity
-        }
-
         try {
-            const docRef = await addDoc(myCollection, data);
-            router.push(`/p/${docRef.id}`);
-        } catch (err) {
+            // 검증과 저장은 서버에서 처리
+            const { id } = await $fetch("/api/posts", {
+                method: "post",
+                body: {
+                    title: states.title,
+                    dates: newDates,
+                    start_time: states.startTime,
+                    end_time: states.endTime,
+                    capacity: Number(states.capacity),
+                    allow_capacity: states.capacity === "" ? false : states.allowCapacity,
+                    email: states.allowEmail ? states.email : "",
+                }
+            });
+            router.push(`/p/${id}`);
+        } catch (err: any) {
             console.log(err);
+            toastStore.error({ text: err.statusCode === 400 ? err.data.message : "약속을 생성하지 못했어요. 다시 시도해 주세요." });
             states.isLoading = false;
         }
     }

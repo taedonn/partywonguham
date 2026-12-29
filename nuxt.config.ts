@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  devtools: { enabled: false }, // @vue/devtools-core와 버전 충돌로 개발 서버 화면이 멈춰서 끔
   pages: true, // 페이지 라우팅
   build: {
     transpile: ['@vuepic/vue-datepicker']
@@ -44,21 +45,14 @@ export default defineNuxtConfig({
     }
   },
   routeRules: { // https://github.com/danielroe/nuxt-vercel-isr
-    '/**': { isr: 60 }
+    '/**': { isr: 60 },
+    '/api/**': { isr: false } // API 응답은 캐시하지 않음
   },
   runtimeConfig: {
-    public: {
-      firebaseServiceAccountKey: '',
-      firebaseApiKey: '',
-      firebaseAuthDomain: '',
-      firebaseId: '',
-      firebaseStorageBucket: '',
-      firebaseMessagingSenderId: '',
-      firebaseAppId: '',
-      firebaseMeasurementId: '',
-      emailId: '',
-      emailPassword: '',
-    }
+    // 서버 전용 비밀값 (public에 넣으면 브라우저에 노출됨)
+    firebaseServiceAccountKey: '',
+    emailId: '',
+    emailPassword: ''
   },
   gtag: {
     id: process.env.NUXT_PUBLIC_FIREBASE_MEASUREMENT_ID
