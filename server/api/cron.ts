@@ -1,6 +1,12 @@
 import { db } from "../utils/firebase";
 
 export default defineEventHandler(async e => {
+    // Vercel Cron이 보내는 CRON_SECRET 확인 (미설정 시에도 차단)
+    const secret = process.env.CRON_SECRET;
+    if (!secret || getHeader(e, "authorization") !== `Bearer ${secret}`) {
+        throw createError({ statusCode: 401 });
+    }
+
     try {
         const time = new Date().getTime() - (1000 * 3600 * 24 * 30);
         const posts = await db.collection("posts").where("end_date", "<=", time).get();
@@ -17,8 +23,10 @@ export default defineEventHandler(async e => {
         });
         await batch.commit();
 
-        return posts.docs;
+        return { deleted: posts.size };
     } catch (err) {
-        return err;
+        // 응답이 공개되므로 에러 내용은 로그에만 남김
+        console.error(err);
+        throw createError({ statusCode: 500 });
     }
 });

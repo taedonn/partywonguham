@@ -61,7 +61,7 @@
                 <div class="w-full h-px bg-gray-d"></div>
                 <div class="w-full my-5 flex">
                     <label for="content" class="w-32 lg:w-36 h-full mt-3 pl-5 flex items-center shrink-0 font-semibold">문의 내용</label>
-                    <textarea v-on:input="onContentChange" id="content" class="w-full h-60 px-4 py-2.5 border border-gray-6 placeholder-gray-9"></textarea>
+                    <textarea v-on:input="onContentChange" id="content" maxlength="5000" class="w-full h-60 px-4 py-2.5 border border-gray-6 placeholder-gray-9"></textarea>
                 </div>
                 <div class="w-full h-px bg-gray-4"></div>
                 <div class="text-base mt-12">개인정보 수집·이용에 대한 안내</div>
@@ -281,8 +281,9 @@
                     
                     toastStore.success({ text: "문의가 제출되었어요." });
                 });
-            } catch (err) {
+            } catch (err: any) {
                 console.log(err);
+                toastStore.error({ text: err.statusCode === 400 ? err.data.message : "문의를 제출하지 못했어요. 다시 시도해 주세요." });
             }
 
             states.isLoading = false;

@@ -95,6 +95,7 @@
                 </div>
             </div>
         </SubPage>
+        <Toast/>
     </main>
 </template>
 
@@ -103,13 +104,7 @@
     import { useToastStore } from '~/stores/toast';
     const toastStore = useToastStore();
 
-    // Firestore
-    import { collection, updateDoc, doc, onSnapshot } from 'firebase/firestore';
     import type { LocationQuery, LocationQueryValue } from '#vue-router';
-
-    // Load firebase collection
-    const { firestore } = useFirebase();
-    const myCollection = collection(firestore, "posts");
 
     // Common
     import { handleTimeArr } from '~/utils/common';
@@ -119,7 +114,6 @@
 
     interface States {
         query: LocationQueryValue | LocationQueryValue[],
-        emailSent: boolean,
         selectedPartywons: string[],
         subPageName: string,
         subPageNameState: State,
@@ -135,15 +129,16 @@
 
     // Fetch data
     const routeId = route.params.id + "";
-    const { data }: any = await useFetch(`/api/p/${routeId}`);
+    const { data, error }: any = await useFetch(`/api/p/${routeId}`);
+    if (!data.value) {
+        const statusCode = error.value?.statusCode ?? 404;
+        throw createError({ statusCode, statusMessage: statusCode === 404 ? "Page not found" : "Server error", fatal: true });
+    }
     const {
         title,
         dates,
         start_time,
         end_time,
-        emails,
-        email_sent,
-        allow_email,
         partywons,
         tables,
         capacity,
@@ -153,7 +148,6 @@
     // States
     const states: States = reactive({
         query: route.query.create,
-        emailSent: email_sent,
         selectedPartywons: [],
         subPageName: "",
         subPageNameState: { type: "", msg: "" },
@@ -257,6 +251,8 @@
 
     /** Trigger subpage create event */
     const handleSubPageCreate = async () => {
+        if (states.isLoading) return;
+
         const width = window.innerWidth;
         const name = document.getElementById("name") as HTMLInputElement;
 
@@ -294,65 +290,35 @@
         } else {
             states.isLoading = true;
 
-            // Set new partywon
-            const thisPartywons = partywons;
-            thisPartywons.push({ name: states.subPageName });
-
-            // Check if it's ok to send email
-            let arrCap = 0;
-
-            // Set new time
-            const thisTables = tables;
-            for (let i = 0; i < thisTables.length; i++) {
-                for (let j = 0; j < thisTables[i].times.length; j++) {
-                    if (states.subPageTime[i].includes(thisTables[i].times[j].time)) {
-                        thisTables[i].times[j].selected.push(states.subPageName);
-                        if (!states.emailSent && allow_email && thisTables[i].times[j].selected.length >= capacity) {
-                            arrCap++;
-                        }
+            try {
+                // 검증, 저장, 알림 메일 발송은 서버에서 처리
+                const post: any = await $fetch(`/api/p/${routeId}/join`, {
+                    method: "post",
+                    body: {
+                        name: states.subPageName,
+                        times: states.subPageTime,
                     }
+                });
+
+                // 화면 데이터 업데이트
+                partywons.splice(0, partywons.length, ...post.partywons);
+                tables.forEach((table: Table, i: number) => {
+                    table.times.forEach((time, j) => {
+                        time.selected = post.tables[i].times[j].selected;
+                    });
+                });
+
+                // Close subpage
+                handleSubPageClose();
+            } catch (err: any) {
+                console.log(err);
+                if (err.statusCode === 409) {
+                    states.subPageNameState = { type: "error", msg: err.data.message };
+                    name.focus();
+                } else {
+                    toastStore.error({ text: err.statusCode === 400 ? err.data.message : "저장하지 못했어요. 다시 시도해 주세요." });
                 }
             }
-            
-            // Send email when alert is ready
-            if (arrCap > 0) {
-                try {
-                    await $fetch("/api/sendemail", {
-                        method: "post",
-                        body: {
-                            action: "alert",
-                            emails: emails,
-                            id: routeId,
-                        }
-                    })
-                    .then(async () => {
-                        // Update firestore
-                        await updateDoc(doc(myCollection, routeId), {
-                            partywons: thisPartywons,
-                            tables: thisTables,
-                            email_sent: true
-                        });
-
-                        // Update states
-                        states.emailSent = true;
-                    });
-                } catch (err) {
-                    console.log(err);
-                }
-            } else {
-                try {
-                    // Update firestore
-                    await updateDoc(doc(myCollection, routeId), {
-                        partywons: thisPartywons,
-                        tables: thisTables,
-                    });
-                } catch (err) {
-                    console.log(err);
-                }
-            }
-
-            // Close subpage
-            handleSubPageClose();
 
             states.isLoading = false;
         }
@@ -365,13 +331,7 @@
         }
     }
 
-    onMounted(async () => {
-        // 데이터 업데이트
-        const docRef = doc(firestore, "posts", routeId);
-        onSnapshot(docRef, (snap) => {
-            data.value = snap.data();
-        });
-
+    onMounted(() => {
         window.addEventListener("keydown", onGlobalSubPageCreate);
     });
 
