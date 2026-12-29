@@ -1,10 +1,12 @@
 import { createMailClient } from "./mailer";
+import { limitMail } from "./rateLimit";
 import { emailValidChk } from "../../utils/common";
 
 /** 인원이 모두 모였을 때 보내는 알림 메일 */
 export const sendAlertEmail = async (emails: string[], id: string) => {
     const to = emails.filter(emailValidChk);
     if (to.length === 0) return;
+    await limitMail("alert");
 
     await createMailClient().sendAsync({
         from: "파티원구함 partywonguham@gmail.com",

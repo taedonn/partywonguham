@@ -1,5 +1,6 @@
 import { createMailClient } from "../utils/mailer";
 import { parseFeedback } from "../utils/feedback";
+import { limitByIp, limitMail } from "../utils/rateLimit";
 
 export default defineEventHandler(async (event) => {
     const body = await readBody(event);
@@ -7,6 +8,8 @@ export default defineEventHandler(async (event) => {
     if (body?.action === "feedback") {
         // 검사와 HTML 이스케이프를 마친 값만 메일에 사용
         const feedback = parseFeedback(body);
+        await limitByIp(event, "feedback");
+        await limitMail("feedback");
 
         try {
             const client = createMailClient();

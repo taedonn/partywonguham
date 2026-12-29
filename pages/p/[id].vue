@@ -316,7 +316,7 @@
                     states.subPageNameState = { type: "error", msg: err.data.message };
                     name.focus();
                 } else {
-                    toastStore.error({ text: err.statusCode === 400 ? err.data.message : "저장하지 못했어요. 다시 시도해 주세요." });
+                    toastStore.error({ text: [400, 429].includes(err.statusCode) ? err.data.message : "저장하지 못했어요. 다시 시도해 주세요." });
                 }
             }
 
