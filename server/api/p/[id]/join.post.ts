@@ -1,12 +1,14 @@
 import { db } from '../../../utils/firebase';
 import { joinPost, parsePostId, toPublicPost } from '../../../utils/posts';
 import { sendAlertEmail } from '../../../utils/alertEmail';
+import { limitByIp } from '../../../utils/rateLimit';
 import type { Post } from '../../../utils/posts';
 
 /** 약속 참여 (이름, 가능한 시간 등록) */
 export default defineEventHandler(async e => {
     const id = parsePostId(getRouterParam(e, 'id'));
     const body = await readBody(e);
+    await limitByIp(e, "join");
     const ref = db.collection("posts").doc(id);
 
     // 동시에 참여해도 서로 덮어쓰지 않도록 트랜잭션 사용

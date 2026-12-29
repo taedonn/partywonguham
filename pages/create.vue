@@ -651,7 +651,7 @@
             router.push(`/p/${id}`);
         } catch (err: any) {
             console.log(err);
-            toastStore.error({ text: err.statusCode === 400 ? err.data.message : "약속을 생성하지 못했어요. 다시 시도해 주세요." });
+            toastStore.error({ text: [400, 429].includes(err.statusCode) ? err.data.message : "약속을 생성하지 못했어요. 다시 시도해 주세요." });
             states.isLoading = false;
         }
     }
