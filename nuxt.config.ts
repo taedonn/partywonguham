@@ -1,25 +1,44 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
+import tailwindcss from '@tailwindcss/vite'
+
+// https://nuxt.com/docs/4.x/api/nuxt-config
 export default defineNuxtConfig({
+  compatibilityDate: '2026-12-30',
   devtools: { enabled: false }, // @vue/devtools-core와 버전 충돌로 개발 서버 화면이 멈춰서 끔
   pages: true, // 페이지 라우팅
-  build: {
-    transpile: ['@vuepic/vue-datepicker']
-  },
   modules: [
-    ['@nuxtjs/robots', { configPath: '~/config/robots.config' }],
-    ['@nuxtjs/google-adsense', { id: 'ca-pub-7819549426971576' }],
+    '@nuxtjs/robots',
+    '@nuxtjs/google-adsense',
     '@nuxtjs/sitemap',
+    '@nuxt/icon',
     '@nuxt/image',
-    '@nuxtjs/tailwindcss',
-    '@oku-ui/motion-nuxt',
     '@pinia/nuxt',
     'nuxt-gtag'
   ],
   css: [
-    '~/assets/tailwind.css'
+    '~/assets/pretendard.css',
+    '~/assets/main.css'
   ],
-  pinia: { // pinia store 경로
-    storesDirs: ['./stores/**']
+  vite: {
+    plugins: [tailwindcss()],
+    css: {
+      // @nuxtjs/google-adsense의 잘못된 CSS(display:none important!) 때문에 빌드가 실패하지 않도록 해당 선언만 건너뜀
+      lightningcss: { errorRecovery: true }
+    }
+  },
+  site: { // robots, sitemap에서 사용하는 사이트 주소
+    url: 'https://partywon.taedonn.com'
+  },
+  robots: {
+    disallow: ['/create?step=*', '/p/*'],
+    sitemap: '/sitemap.xml'
+  },
+  icon: {
+    mode: 'svg',
+    fallbackToApi: false,
+    clientBundle: { scan: true } // 화면에 쓰는 아이콘을 번들에 넣어 추가 요청 없이 표시
+  },
+  googleAdsense: {
+    id: 'ca-pub-7819549426971576'
   },
   app: {
     head: {
@@ -31,21 +50,12 @@ export default defineNuxtConfig({
           name: 'naver-site-verification',
           content: '7a2dc0fff377a5d96fc033a03dc2d609de64cdec'
         }
-      ],
-      link: [
-        {
-          rel: 'stylesheet',
-          href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
-        },
-        {
-          rel: 'stylesheet',
-          href: 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css'
-        }
       ]
     }
   },
   routeRules: { // https://github.com/danielroe/nuxt-vercel-isr
     '/**': { isr: 60 },
+    '/p/**': { isr: false }, // 참여 현황이 바로 보이도록 약속 페이지는 캐시하지 않음
     '/api/**': { isr: false } // API 응답은 캐시하지 않음
   },
   runtimeConfig: {

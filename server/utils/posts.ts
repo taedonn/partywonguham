@@ -1,5 +1,6 @@
-import type { Partywon, Table } from "../../utils/global.d";
-import { emailValidChk, handleTimeBlockArr } from "../../utils/common";
+import { createError } from "nuxt/server";
+import type { Partywon, Table } from "#shared/types/partywon";
+import { emailValidChk, handleTimeBlockArr } from "#shared/utils/common";
 
 export interface Post {
     title: string,
@@ -20,12 +21,12 @@ const MAX_TEXT = 20;
 const MAX_DATES = 100;
 const MAX_CAPACITY = 1000;
 
-const badRequest = (message: string) => createError({ statusCode: 400, message });
+const badRequest = (message: string) => createError({ status: 400, message });
 
 /** 문서 ID 검사 (다른 경로 접근 방지) */
 export const parsePostId = (id: unknown): string => {
     if (typeof id !== "string" || !/^[A-Za-z0-9]{1,64}$/.test(id)) {
-        throw createError({ statusCode: 404, message: "약속을 찾을 수 없어요." });
+        throw createError({ status: 404, message: "약속을 찾을 수 없어요." });
     }
     return id;
 }
@@ -75,7 +76,7 @@ export const buildPost = (body: any): Post => {
     return {
         title: title === "" ? "제목없음" : title,
         dates,
-        end_date: Date.parse(dates[dates.length - 1]),
+        end_date: Date.parse(dates[dates.length - 1]!),
         start_time,
         end_time,
         emails: email === "" ? [] : [email],
@@ -97,7 +98,7 @@ export const joinPost = (post: Post, body: any) => {
     if (name === "") throw badRequest("이름은 빈칸으로 남길 수 없어요.");
     if (name.length > MAX_TEXT) throw badRequest("이름은 20자 이내로 적어주세요.");
     if (post.partywons.some(partywon => partywon.name === name)) {
-        throw createError({ statusCode: 409, message: "중복된 이름은 사용할 수 없어요." });
+        throw createError({ status: 409, message: "중복된 이름은 사용할 수 없어요." });
     }
 
     const times: unknown = body.times;
@@ -110,7 +111,7 @@ export const joinPost = (post: Post, body: any) => {
     const tables = post.tables.map((table, i) => ({
         ...table,
         times: table.times.map(slot => {
-            if (!times[i].includes(slot.time)) return slot;
+            if (!times[i]!.includes(slot.time)) return slot;
             const selected = [...slot.selected, name];
             count++;
             if (selected.length >= post.capacity) isFull = true;
