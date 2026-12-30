@@ -1,9 +1,10 @@
+import { createError, defineHandler, readBody } from "nuxt/server";
 import { createMailClient } from "../utils/mailer";
 import { parseFeedback } from "../utils/feedback";
 import { limitByIp, limitMail } from "../utils/rateLimit";
 
-export default defineEventHandler(async (event) => {
-    const body = await readBody(event);
+export default defineHandler(async (event) => {
+    const body = await readBody<any>(event);
 
     if (body?.action === "feedback") {
         // 검사와 HTML 이스케이프를 마친 값만 메일에 사용
@@ -54,7 +55,7 @@ export default defineEventHandler(async (event) => {
         } catch (err) {
             // 화면에 실패로 표시되도록 에러 응답 (자세한 내용은 로그에만 남김)
             console.error(err);
-            throw createError({ statusCode: 502, message: "메일을 발송하지 못했어요." });
+            throw createError({ status: 502, message: "메일을 발송하지 못했어요." });
         }
     }
 });

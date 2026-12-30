@@ -1,10 +1,10 @@
-import { emailValidChk } from "../../utils/common";
+import { createError } from "nuxt/server";
+import { emailValidChk, FEEDBACK_CATEGORIES } from "#shared/utils/common";
 
-const CATEGORIES = ["일반 문의", "오류 제보", "알림 수신 불가", "개선·제안 사항", "이메일 정보 삭제"];
 const MAX_TITLE = 20;
 const MAX_CONTENT = 5000;
 
-const badRequest = (message: string) => createError({ statusCode: 400, message });
+const badRequest = (message: string) => createError({ status: 400, message });
 
 /** 메일 HTML에 태그가 삽입되지 않도록 특수문자 변환 */
 export const escapeHtml = (text: string) => text
@@ -21,7 +21,7 @@ export const parseFeedback = (body: any) => {
     if (typeof email !== "string" || email.length > 254 || !emailValidChk(email)) {
         throw badRequest("이메일 형식이 올바르지 않아요.");
     }
-    if (!CATEGORIES.includes(category)) {
+    if (!FEEDBACK_CATEGORIES.includes(category)) {
         throw badRequest("카테고리를 선택해 주세요.");
     }
     if (typeof title !== "string" || title.trim() === "" || title.length > MAX_TITLE) {

@@ -1,3 +1,4 @@
+import { createError, defineHandler, getRouterParam, readBody } from 'nuxt/server';
 import { db } from '../../../utils/firebase';
 import { joinPost, parsePostId, toPublicPost } from '../../../utils/posts';
 import { sendAlertEmail } from '../../../utils/alertEmail';
@@ -5,7 +6,7 @@ import { limitByIp } from '../../../utils/rateLimit';
 import type { Post } from '../../../utils/posts';
 
 /** 약속 참여 (이름, 가능한 시간 등록) */
-export default defineEventHandler(async e => {
+export default defineHandler(async e => {
     const id = parsePostId(getRouterParam(e, 'id'));
     const body = await readBody(e);
     await limitByIp(e, "join");
@@ -15,7 +16,7 @@ export default defineEventHandler(async e => {
     const { post, shouldNotify } = await db.runTransaction(async tx => {
         const snapshot = await tx.get(ref);
         if (!snapshot.exists) {
-            throw createError({ statusCode: 404, message: "약속을 찾을 수 없어요." });
+            throw createError({ status: 404, message: "약속을 찾을 수 없어요." });
         }
 
         const current = snapshot.data() as Post;

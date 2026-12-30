@@ -1,5 +1,6 @@
+import { createError, getRequestIP, useRuntimeConfig } from "nuxt/server";
 import { createHmac } from "node:crypto";
-import type { H3Event } from "h3";
+import type { RequestEvent } from "nuxt/server";
 import { db } from "./firebase";
 
 const MINUTE = 60 * 1000;
@@ -46,15 +47,15 @@ const consume = async (key: string, { limit, period }: { limit: number, period: 
     }
 }
 
-const tooManyRequests = () => createError({ statusCode: 429, message: "요청이 너무 많아요. 잠시 후 다시 시도해 주세요." });
+const tooManyRequests = () => createError({ status: 429, message: "요청이 너무 많아요. 잠시 후 다시 시도해 주세요." });
 
 /** IP별 요청 횟수 제한 */
-export const limitByIp = async (e: H3Event, name: keyof typeof IP_LIMITS) => {
+export const limitByIp = async (e: RequestEvent, name: keyof typeof IP_LIMITS) => {
     // Vercel이 x-forwarded-for를 실제 접속 IP로 덮어쓰므로 조작할 수 없음
     const ip = getRequestIP(e, { xForwardedFor: true }) ?? "unknown";
     const wait = await consume(`ip:${name}:${ip}`, IP_LIMITS[name]);
     if (wait > 0) {
-        setResponseHeader(e, "Retry-After", Math.ceil(wait / 1000));
+        e.res.headers.set("Retry-After", String(Math.ceil(wait / 1000)));
         throw tooManyRequests();
     }
 }

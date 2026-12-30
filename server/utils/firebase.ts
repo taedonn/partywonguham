@@ -1,9 +1,9 @@
+import { useRuntimeConfig } from 'nuxt/server';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 const config = useRuntimeConfig();
 
-/** 서비스 계정 키 읽기 */
 const getCredential = () => {
     try {
         return cert(config.firebaseServiceAccountKey);
