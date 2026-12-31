@@ -1,315 +1,313 @@
 <template>
-    <div
-        v-if="!states.query || states.query !== '1'"
-        class="w-full px-5 lg:px-0 pt-12 lg:pt-24 pb-24 flex justify-center text-black-3"
-    >
-        <div class="max-w-3xl w-full">
-            <div>
-                <div>
-                    <h2 class="text-2xl font-bold">{{ title }}</h2>
-                </div>
-                <div class="shrink-0 mt-4 flex gap-4">
-                    <button v-on:click="handleSubPageShow" class="w-fit flex items-center gap-2 mb-1 lg:hover:text-orange-f6 duration-200">
-                        <Icon name="bi:plus-circle" class="text-sm"/>
-                        시간 선택하기
-                    </button>
-                    <button v-on:click="copyLink" v-bind:class="`${states.copyLink ? 'text-orange-f6' : 'text-black-3'} w-fit flex items-center gap-2 mb-1 lg:hover:text-orange-f6 duration-200`">
-                        <Icon v-bind:name="states.copyLink ? 'bi:check-lg' : 'bi:copy'" class="text-sm"/>
-                        링크 복사하기
-                    </button>
-                </div>
-                <div class="w-full mt-10">
-                    <div class="flex flex-col gap-2 text-sm text-black-3">
-                        <h2 class="shrink-0 font-semibold">파티원 
-                            {{
-                                allow_capacity
-                                    ? states.selectedPartywons.length !== 0
-                                        ? `(${states.selectedPartywons.length}/${capacity})`
-                                        : `(${partywons.length}/${capacity})`
-                                    : ''
-                            }}
-                        </h2>
-                        <ul v-if="partywons.length > 0" class="flex flex-wrap gap-1.5">
-                            <li
-                                v-for="partywon in partywons"
-                                v-bind:class="`${
-                                    states.selectedPartywons.length !== 0 && !states.selectedPartywons.includes(partywon.name)
-                                    ? 'border-gray-c text-gray-c'
-                                    : 'border-orange-f6 text-orange-f6'
-                                } px-3 py-1 border rounded-lg duration-200`"
-                            >
-                                {{ partywon.name }}
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="w-full mt-8">
-                    <TimelineView
-                        :partywons="partywons"
-                        :allowCapacity="allow_capacity"
-                        :capacity="capacity"
-                        :hours="times"
-                        :weeks="newTables"
-                        @check="handleTimeCheck"
-                        @uncheck="handleTimeUncheck"
-                    />
-                </div>
+  <div class="w-full min-h-[calc(100svh-4rem)] px-5 pt-4 lg:pt-8 pb-4 flex justify-center leading-normal break-keep text-black-3">
+    <div v-bind:class="tablesWithDate.length > 3 ? 'max-w-3xl' : 'max-w-xl'" class="w-full flex flex-col">
+      <PageTitle icon="lucide:calendar-check" :title="heading" class="mb-5 lg:mb-6">{{ DESCRIPTION }}</PageTitle>
+
+      <AdBanner ad-slot="6230757383" class="has-data-[ad-status=filled]:mb-5 lg:has-data-[ad-status=filled]:mb-6"/>
+
+      <TimelineView
+        :partywons="partywons"
+        :allowCapacity="allow_capacity"
+        :capacity="capacity"
+        :hours="times"
+        :weeks="weeks"
+        :editing="states.editing"
+        :disabled="states.isLoading"
+        ref="timeline"
+        @change="handleTimeChange"
+        @focus="cell => states.focused = cell"
+      />
+      <BestTimes v-if="partywons.length > 0" :days="tablesWithDate" :count="partywons.length" class="mt-3"/>
+
+      <div class="mt-auto pt-4 sticky bottom-4 z-20 flex justify-center pointer-events-none">
+        <div ref="bar" class="pointer-events-auto w-full lg:w-120 p-2 rounded-3xl text-sm ring-1 ring-gray-e dark:ring-gray-d shadow-xl shadow-black/15 bg-surface dark:bg-gray-e">
+          <div v-if="states.isLeaving" role="alertdialog" aria-labelledby="leave-title" aria-describedby="leave-text">
+            <div class="min-h-11 px-2.5 flex flex-col justify-center">
+              <p id="leave-title" class="font-semibold">{{ states.editing ? "참여를 취소할까요?" : "내 선택을 모두 삭제할까요?" }}</p>
+              <p id="leave-text" class="text-xs text-gray-6 line-clamp-3 wrap-anywhere">{{ states.editing || mine.join(", ") }}님의 이름과 선택한 시간이 모두 지워져요</p>
             </div>
+            <div class="mt-1 flex gap-2">
+              <button v-on:click="states.isLeaving = false" v-bind:disabled="states.isLoading" type="button" class="flex-1 h-12 rounded-2xl text-[0.9375rem] font-semibold duration-200 bg-gray-f lg:hover:bg-gray-e dark:bg-gray-d dark:lg:hover:bg-gray-c">아니요</button>
+              <div class="flex-1 h-12"><Button :click="handleLeave" :isLoading="states.isLoading">{{ states.editing ? "참여 취소" : "모두 삭제" }}</Button></div>
+            </div>
+          </div>
+          <template v-else>
+            <div class="flex items-center gap-2">
+              <div class="min-w-0 min-h-11 pl-2.5 flex-1 flex flex-col justify-center">
+                <p class="font-semibold">
+                  <template v-if="barTitle">{{ barTitle }}</template>
+                  <template v-else>
+                    <span class="pointer-coarse:hidden">드래그해서 시간을 선택해 주세요</span>
+                    <span class="hidden pointer-coarse:inline">시간을 눌러 선택해 주세요</span>
+                  </template>
+                </p>
+                <p class="text-xs text-gray-6 line-clamp-2 wrap-anywhere">
+                  <template v-if="states.focused">
+                    <span class="font-semibold text-red-f0">{{ focusedNames.length }}명</span>
+                    {{ focusedNames.join(", ") }}
+                  </template>
+                  <template v-else-if="states.editing">{{ states.editing }}님의 선택을 수정하고 있어요</template>
+                  <template v-else-if="isSelecting">이름을 적으면 참여할 수 있어요</template>
+                  <template v-else>파티원 <span class="font-semibold text-red-f0">{{ partywons.length }}{{ allow_capacity ? `/${capacity}` : "명" }}</span><template v-if="mine.length > 0"> · {{ mine.join(", ") }}</template><span v-else class="hidden pointer-coarse:inline"> · 꾹 눌러 움직이면 여러 칸 선택</span></template>
+                </p>
+              </div>
+              <button v-if="isOpen" v-on:click="clearTime" v-bind:disabled="states.isLoading" type="button" v-bind:aria-label="cancelText" class="group group/tip relative min-w-11 h-11 shrink-0 flex justify-end pointer-coarse:justify-center items-center text-gray-6">
+                <kbd class="pointer-coarse:hidden px-3 h-9 flex items-center rounded-xl font-sans text-xs font-semibold tracking-wide duration-200 bg-gray-f dark:bg-gray-d group-hover:bg-gray-e dark:group-hover:bg-gray-c">ESC</kbd>
+                <Icon name="lucide:x" class="hidden pointer-coarse:block text-xl"/>
+                <HoverTip>{{ cancelText }}</HoverTip>
+              </button>
+              <template v-else>
+                <button v-if="mine.length > 0" v-on:click="states.isLeaving = true" type="button" aria-label="내 선택 모두 삭제" class="group/tip relative w-11 h-11 shrink-0 flex justify-center items-center rounded-2xl text-lg duration-200 bg-gray-f lg:hover:bg-gray-e dark:bg-gray-d dark:lg:hover:bg-gray-c">
+                  <Icon name="lucide:trash"/>
+                  <HoverTip>내 선택 모두 삭제</HoverTip>
+                </button>
+                <button v-if="mine.length > 0" v-on:click="onEditClick" type="button" aria-label="내 선택 수정" class="group/tip relative w-11 h-11 shrink-0 flex justify-center items-center rounded-2xl text-lg duration-200 bg-gray-f lg:hover:bg-gray-e dark:bg-gray-d dark:lg:hover:bg-gray-c">
+                  <Icon name="lucide:pencil"/>
+                  <HoverTip>내 선택 수정</HoverTip>
+                </button>
+                <button v-on:click="share?.open()" type="button" aria-label="공유하기" aria-haspopup="dialog" class="group/tip relative w-11 h-11 shrink-0 flex justify-center items-center rounded-2xl text-lg duration-200 bg-gray-f lg:hover:bg-gray-e dark:bg-gray-d dark:lg:hover:bg-gray-c">
+                  <Icon name="lucide:share-2"/>
+                  <HoverTip>공유하기</HoverTip>
+                </button>
+              </template>
+            </div>
+            <div v-if="states.isPicking" class="mt-1 max-h-32 overflow-y-auto flex flex-wrap gap-2">
+              <button v-for="name in mine" :key="name" v-on:click="startEdit(name)" type="button" class="max-w-full px-4 h-11 rounded-2xl font-semibold truncate duration-200 bg-gray-f lg:hover:bg-gray-e dark:bg-gray-d dark:lg:hover:bg-gray-c">{{ name }}</button>
+            </div>
+            <div v-else-if="isOpen" class="mt-1">
+              <p v-if="states.nameState.type === 'error'" role="alert" class="mb-1.5 px-2.5 text-[0.8125rem] text-red-f0">{{ states.nameState.msg }}</p>
+              <div class="flex gap-2">
+                <button v-if="states.editing" v-on:click="states.isLeaving = true" v-bind:disabled="states.isLoading" type="button" aria-label="참여 취소" class="group/tip relative w-12 h-12 shrink-0 flex justify-center items-center rounded-2xl text-xl duration-200 text-gray-6 bg-gray-f lg:hover:bg-gray-e dark:bg-gray-d dark:lg:hover:bg-gray-c">
+                  <Icon name="lucide:trash"/>
+                  <HoverTip>참여 취소</HoverTip>
+                </button>
+                <input type="text" placeholder="이름을 적어주세요" aria-label="이름" v-bind:value="states.name" v-on:input="handleNameChange" id="name" maxlength="20" v-bind:class="{ 'animate-shake ring-2 ring-red-f0': states.nameState.type === 'error' }" class="min-w-0 flex-1 px-4 h-12 rounded-2xl text-base lg:text-[0.9375rem] bg-gray-f dark:bg-surface placeholder:text-gray-9 ring-inset duration-200 focus:ring-2 focus:ring-red-f0"/>
+                <div class="group/tip relative w-12 h-12 shrink-0">
+                  <Button :click="handleSubmit" :isLoading="states.isLoading" :aria-label="submitText">
+                    <Icon name="lucide:corner-down-left" class="text-xl"/>
+                  </Button>
+                  <HoverTip>{{ submitText }}</HoverTip>
+                </div>
+              </div>
+            </div>
+          </template>
         </div>
-        <Toast/>
+      </div>
     </div>
-    <main v-else-if="states.query === '1'" class="w-full px-5 lg:px-0 py-24 text-black-3">
-        <SubPage
-            :handleClose="handleSubPageClose"
-            title="약속 시간 선택"
-        >
-            <div class="w-full max-w-3xl text-center flex flex-col items-center">
-                <div class="w-full max-w-90 shrink-0">
-                    <h2 class="font-bold text-2xl leading-normal">
-                        파티원님을 어떻게<br/>
-                        부르면 되나요?
-                    </h2>
-                    <h3 class="mt-4 mb-10 leading-normal">이름은 20자 이내로 적어주세요</h3>
-                    <input type="text" placeholder="ex) 박티원" v-on:input="handleSubPageNameChange" id="name" ref="name" maxlength="20" v-bind:class="`${states.subPageNameState.type === 'error' ? 'animate-shake' : ''} w-full px-4 py-2.5 border rounded-lg border-gray-6 placeholder:text-gray-9`"/>
-                    <div v-if="states.subPageNameState.type === 'error'" class="mt-2 text-xs text-left text-red-e">
-                        {{ states.subPageNameState.msg }}
-                    </div>
-                </div>
-                <h2 class="mt-24 font-bold text-2xl leading-normal">언제 약속을 잡을까요?</h2>
-                <h3 class="mt-4 mb-10 leading-normal">
-                    <span class="pointer-coarse:hidden">시간은 드래그해서 선택할 수 있어요</span>
-                    <span class="hidden pointer-coarse:inline">꾹 누른 채 움직이면 여러 칸을 선택할 수 있어요</span>
-                </h3>
-                <div class="w-full">
-                    <TimelineSelect
-                        :hours="times"
-                        :weeks="newTables"
-                        :state="states.subPageTimeState"
-                        @change="handleSubPageTimeChange"
-                    />
-                </div>
-                <div class="w-full h-12 mt-4">
-                    <Button :click="handleSubPageCreate" :isLoading="states.isLoading" icon="bi:check-circle">선택하기</Button>
-                </div>
-            </div>
-        </SubPage>
-        <Toast/>
-    </main>
+    <ShareDialog ref="share" :title="heading" :description="DESCRIPTION" :path="`/p/${routeId}`"/>
+    <Toast/>
+  </div>
 </template>
 
 <script setup lang="ts">
-    import { useToastStore } from '~/stores/toast';
-    const toastStore = useToastStore();
+  import { useToastStore } from '~/stores/toast';
+  const toastStore = useToastStore();
 
-    import type { LocationQuery, LocationQueryValue } from 'vue-router';
-    import { handleTimeArr } from '#shared/utils/common';
-    import type { Partywon, Table, Time, State } from '#shared/types/partywon';
+  import { handleTimeArr } from '#shared/utils/common';
+  import type { Partywon, Table, Time, State } from '#shared/types/partywon';
 
-    interface States {
-        query: LocationQueryValue | LocationQueryValue[] | undefined,
-        selectedPartywons: string[],
-        subPageName: string,
-        subPageNameState: State,
-        subPageTime: number[][],
-        subPageTimeState: State,
-        copyLink: boolean,
-        isLoading: boolean,
+  interface States {
+    name: string,
+    nameState: State,
+    selectedTimes: number[][],
+    focused: { date: Date, time: Time } | null,
+    editing: string,
+    isPicking: boolean,
+    isLeaving: boolean,
+    isLoading: boolean,
+  }
+
+  const route = useRoute();
+
+  const routeId = route.params.id + "";
+  const { data, error }: any = await useFetch(`/api/p/${routeId}`, { deep: true });
+  if (!data.value) {
+    const status = error.value?.status ?? 404;
+    throw createError({ status, statusText: status === 404 ? "Page not found" : "Server error", fatal: true });
+  }
+  const {
+    title,
+    start_time,
+    end_time,
+    partywons,
+    mine,
+    tables,
+    capacity,
+    allow_capacity
+  } = data.value;
+
+  const DESCRIPTION = "가능한 시간을 모두 선택해 주세요.";
+  const heading = title || "언제 만날까요?";
+
+  useSeoMeta({
+    title: `${heading} - 파티원구함`,
+    ogTitle: heading,
+    description: DESCRIPTION,
+    ogDescription: DESCRIPTION,
+  });
+
+  const states: States = reactive({
+    name: "",
+    nameState: { type: "", msg: "" },
+    selectedTimes: [],
+    focused: null,
+    editing: "",
+    isPicking: false,
+    isLeaving: false,
+    isLoading: false,
+  });
+
+  const timeline = useTemplateRef<{ clear: () => void, load: (name: string) => void }>("timeline");
+  const bar = useTemplateRef<HTMLElement>("bar");
+  const share = useTemplateRef<{ open: () => void }>("share");
+
+  const isSelecting = computed(() => states.selectedTimes.length > 0);
+
+  const isOpen = computed(() => isSelecting.value || states.editing !== "" || states.isPicking || states.isLeaving);
+
+  const submitText = computed(() => states.editing ? "수정하기" : "참여하기");
+  const cancelText = computed(() => states.isPicking ? "닫기" : states.editing ? "수정 그만하기" : "선택 취소");
+
+  const focusedNames = computed(() => states.focused?.time.selected.filter(name => name !== states.editing) ?? []);
+
+  const focusedTime = computed(() => {
+    if (!states.focused) return "";
+    const { date, time: { time } } = states.focused;
+    return `${formatDate(date)} ${formatTime(time)} ~ ${formatTime(time + 1)}`;
+  });
+
+  const barTitle = computed(() => {
+    if (focusedTime.value) return focusedTime.value;
+    if (isSelecting.value) return `${states.selectedTimes.flat().length}시간 선택했어요`;
+    if (states.editing) return "선택한 시간이 없어요";
+    if (states.isPicking) return "누구의 선택을 수정할까요?";
+    return mine.length > 0 ? "참여했어요" : "";
+  });
+
+  const tablesWithDate: Table[] = tables.map((table: Table) => ({ date: new Date(table.date), times: table.times }));
+
+  const weeks = Array.from({ length: Math.ceil(tablesWithDate.length / 7) }, (_, i) => tablesWithDate.slice(i * 7, (i + 1) * 7));
+
+  const times: number[] = handleTimeArr(start_time, end_time);
+
+  const handleTimeChange = (times: number[][]) => {
+    states.selectedTimes = times;
+    states.isPicking = false;
+    states.isLeaving = false;
+  }
+
+  const clearTime = () => {
+    if (states.editing) states.name = "";
+    states.editing = "";
+    timeline.value?.clear();
+    states.nameState = { type: "", msg: "" };
+  }
+
+  const startEdit = (name: string) => {
+    states.editing = name;
+    states.name = name;
+    states.nameState = { type: "", msg: "" };
+    timeline.value?.load(name);
+  }
+
+  const onEditClick = () => {
+    if (mine.length === 1) startEdit(mine[0]);
+    else states.isPicking = true;
+  }
+
+  const onEscape = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.isComposing || !isOpen.value || states.isLoading) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (states.isLeaving) states.isLeaving = false;
+    else clearTime();
+  }
+
+  const handleNameChange = (e: Event) => {
+    const el = e.target as HTMLInputElement;
+    states.name = el.value;
+    states.nameState = { type: "", msg: "" };
+  }
+
+  const onGlobalSubmit = (e: KeyboardEvent) => {
+    if (!(isSelecting.value || states.editing) || states.isLeaving || !isSubmitKey(e)) return;
+    e.preventDefault();
+    handleSubmit();
+  }
+
+  const setNameError = (msg: string) => {
+    states.nameState = { type: "error", msg };
+    document.getElementById("name")?.focus({ preventScroll: true });
+  }
+
+  const send = async (action: "join" | "edit" | "leave", body: object, message: string) => {
+    states.isLoading = true;
+
+    try {
+      const post: any = await $fetch(`/api/p/${routeId}/${action}`, { method: "post", body });
+
+      partywons.splice(0, partywons.length, ...post.partywons);
+      mine.splice(0, mine.length, ...post.mine);
+      tables.forEach((table: Table, i: number) => {
+        table.times.forEach((time, j) => {
+          time.selected = post.tables[i].times[j].selected;
+        });
+      });
+
+      clearTime();
+      states.name = "";
+      toastStore.success({ text: message });
+    } catch (err: any) {
+      console.log(err);
+      if (err.status === 409) setNameError(err.data.message);
+      else toastStore.error({ text: [400, 403, 429].includes(err.status) ? err.data.message : "저장하지 못했어요. 다시 시도해 주세요." });
     }
 
-    const route = useRoute();
-    const router = useRouter();
+    states.isLoading = false;
+  }
 
-    const routeId = route.params.id + "";
-    const { data, error }: any = await useFetch(`/api/p/${routeId}`, { deep: true });
-    if (!data.value) {
-        const status = error.value?.status ?? 404;
-        throw createError({ status, statusText: status === 404 ? "Page not found" : "Server error", fatal: true });
+  const handleSubmit = () => {
+    if (states.isLoading) return;
+
+    const { editing, selectedTimes: times } = states;
+    const name = states.name.trim();
+    if (name === "") return setNameError("이름은 빈칸으로 남길 수 없어요.");
+    if (name !== editing && partywons.some((partywon: Partywon) => partywon.name === name)) {
+      return setNameError(!editing && mine.includes(name) ? "이미 참여했어요. 선택을 취소하고 연필 버튼으로 수정해 주세요." : "중복된 이름은 사용할 수 없어요.");
     }
-    const {
-        title,
-        start_time,
-        end_time,
-        partywons,
-        tables,
-        capacity,
-        allow_capacity
-    } = data.value;
+    if (!isSelecting.value) return toastStore.error({ text: "가능한 시간대를 선택해 주세요." });
 
-    const states: States = reactive({
-        query: route.query.create,
-        selectedPartywons: [],
-        subPageName: "",
-        subPageNameState: { type: "", msg: "" },
-        subPageTime: [],
-        subPageTimeState: { type: "", msg: "" },
-        copyLink: false,
-        isLoading: false,
-    });
+    if (editing) send("edit", { target: editing, name, times }, "선택을 수정했어요.");
+    else send("join", { name, times }, "참여했어요. 이 브라우저에서 다시 수정할 수 있어요.");
+  }
 
-    const name = ref();
+  const handleLeave = () => {
+    if (states.isLoading) return;
+    if (states.editing) send("leave", { target: states.editing }, "참여를 취소했어요.");
+    else send("leave", { all: true }, "내 선택을 모두 삭제했어요.");
+  }
 
-    watch(() => route.query, async () => {
-        window.scrollTo({ top: 0 });
-        handleQuery(route.query);
-    });
+  const bottomBarTop = useBottomBarTop();
+  let observer: ResizeObserver | undefined;
 
-    watch(() => name.value, async () => {
-        if (name.value) name.value.focus();
-    });
-    
-    const handleQuery = (query: LocationQuery) => {
-        states.query = query.create;
-        states.subPageName = "";
-        states.subPageNameState = { type: "", msg: "" };
-        states.subPageTime = [];
-        states.subPageTimeState = { type: "", msg: "" };
-    }
+  const updateBarTop = () => {
+    bottomBarTop.value = bar.value ? Math.round(window.innerHeight - bar.value.getBoundingClientRect().top) : 0;
+  }
 
-    const divideTables = (table: Table[], number: number) => {
-        const length = table.length;
-        const divide = Math.floor(length / number) + (Math.floor( length % number ) > 0 ? 1 : 0);
-        const arr = [];
-        for (let i = 0; i < divide; i++) {
-            arr.push(table.splice(0, number)); 
-        }
-        return arr;
-    }
+  onMounted(() => {
+    observer = new ResizeObserver(updateBarTop);
+    if (bar.value) observer.observe(bar.value);
+    window.addEventListener("scroll", updateBarTop, { passive: true });
+    window.addEventListener("resize", updateBarTop);
+    window.addEventListener("keydown", onEscape);
+    window.addEventListener("keydown", onGlobalSubmit);
+  });
 
-    /** 테이블 문자열을 날짜 객체로 변경 */
-    const tablesWithDate: Table[] = [];
-    tables.map((table: Table) => {
-        tablesWithDate.push({ date: new Date(table.date), times: table.times });
-    });
-    const newTables = divideTables(tablesWithDate, 7);
-
-    const times: number[] = handleTimeArr(start_time, end_time);
-
-    const handleTimeCheck = (time: Time) => {
-        states.selectedPartywons = time.selected;
-    }
-
-    const handleTimeUncheck = () => {
-        states.selectedPartywons = [];
-    }
-
-    const copyLink = async () => {
-        if (states.copyLink) return;
-
-        try {
-            await window.navigator.clipboard.writeText(`${location.origin}/p/${routeId}`);
-        } catch {
-            toastStore.error({ text: "복사하지 못했어요. 주소창의 링크를 복사해 주세요." });
-            return;
-        }
-
-        states.copyLink = true;
-        toastStore.success({ text: "링크가 복사되었어요." });
-        setTimeout(() => {
-            states.copyLink = false;
-        }, 2000);
-    }
-
-    const handleSubPageShow = () => {
-        router.push(`/p/${routeId}?create=1`);
-    }
-
-    const handleSubPageClose = () => {
-        router.push(`/p/${routeId}`);
-    }
-
-    const handleSubPageNameChange = (e: Event) => {
-        const el = e.target as HTMLInputElement;
-        states.subPageName = el.value;
-        states.subPageNameState = { type: "", msg: "" };
-    }
-
-    const handleSubPageTimeChange = (arr: number[][]) => {
-        states.subPageTime = arr;
-        states.subPageTimeState = { type: "", msg: "" };
-    }
-
-    const handleSubPageCreate = async () => {
-        if (states.isLoading) return;
-
-        const width = window.innerWidth;
-        const name = document.getElementById("name") as HTMLInputElement;
-
-        if (states.subPageName === "") {
-            states.subPageNameState = {
-                type: "error",
-                msg: "이름은 빈칸으로 남길 수 없어요.",
-            };
-
-            if (width >= 1024) {
-                name.focus({ preventScroll: true });
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            } else {
-                name.focus();
-            }
-        } else if (partywons.some((obj: Partywon) => obj.name === states.subPageName)) {
-            states.subPageNameState = {
-                type: "error",
-                msg: "중복된 이름은 사용할 수 없어요."
-            };
-
-            if (width >= 1024) {
-                name.focus({ preventScroll: true });
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            } else {
-                name.focus();
-            }
-        } else if (states.subPageTime.length === 0) {
-            states.subPageTimeState = {
-                type: "error",
-                msg: "가능한 시간대를 선택해 주세요."
-            };
-        } else {
-            states.isLoading = true;
-
-            try {
-                // 검증, 저장, 알림 메일 발송은 서버에서 처리
-                const post: any = await $fetch(`/api/p/${routeId}/join`, {
-                    method: "post",
-                    body: {
-                        name: states.subPageName,
-                        times: states.subPageTime,
-                    }
-                });
-
-                partywons.splice(0, partywons.length, ...post.partywons);
-                tables.forEach((table: Table, i: number) => {
-                    table.times.forEach((time, j) => {
-                        time.selected = post.tables[i].times[j].selected;
-                    });
-                });
-
-                handleSubPageClose();
-            } catch (err: any) {
-                console.log(err);
-                if (err.status === 409) {
-                    states.subPageNameState = { type: "error", msg: err.data.message };
-                    name.focus();
-                } else {
-                    toastStore.error({ text: [400, 429].includes(err.status) ? err.data.message : "저장하지 못했어요. 다시 시도해 주세요." });
-                }
-            }
-
-            states.isLoading = false;
-        }
-    }
-
-    const onGlobalSubPageCreate = (e: KeyboardEvent) => {
-        if (states.query === '1' && isSubmitKey(e)) {
-            e.preventDefault();
-            handleSubPageCreate();
-        }
-    }
-
-    onMounted(() => {
-        window.addEventListener("keydown", onGlobalSubPageCreate);
-    });
-
-    onBeforeUnmount(() => {
-        window.removeEventListener("keydown", onGlobalSubPageCreate);
-    });
+  onBeforeUnmount(() => {
+    observer?.disconnect();
+    window.removeEventListener("scroll", updateBarTop);
+    window.removeEventListener("resize", updateBarTop);
+    window.removeEventListener("keydown", onEscape);
+    window.removeEventListener("keydown", onGlobalSubmit);
+    bottomBarTop.value = 0;
+  });
 </script>

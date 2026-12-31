@@ -10,7 +10,6 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
-    "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt prepare && vue-tsc -b --noEmit"
@@ -23,11 +22,8 @@
     "vue-tsc": "^3.4.5"
   },
   "dependencies": {
-    "@iconify-json/bi": "^1.2.7",
-    "@iconify-json/fa6-regular": "^1.2.4",
-    "@iconify-json/fa6-solid": "^1.2.4",
+    "@iconify-json/lucide": "^1.2.170",
     "@nuxt/icon": "^2.6.5",
-    "@nuxt/image": "^2.2.1",
     "@nuxtjs/google-adsense": "^3.0.3",
     "@nuxtjs/robots": "^7.3.1",
     "@nuxtjs/sitemap": "^9.4.1",
