@@ -1,74 +1,56 @@
 <template>
-    <div
-        id="tooltip"
-        class="fixed z-20 right-0 bottom-0 pr-5 pb-5"
+  <div
+    id="tooltip"
+    class="fixed z-20 right-0 bottom-0 pr-5 pb-5 pointer-events-none"
+  >
+    <button
+      v-on:click="goToTop"
+      type="button"
+      aria-label="맨 위로 가기"
+      id="go-up-btn"
+      v-bind:style="{ '--lift': `${Math.max(bottomBarTop - 8, 0)}px` }"
+      class="pointer-events-auto max-lg:mb-(--lift) w-10 h-10 flex justify-center items-center rounded-full text-lg translate-x-16 opacity-0 invisible transition-[translate,opacity,visibility,background-color] duration-200 bg-red-f0 lg:active:bg-red-d2 text-white"
     >
-        <button
-            v-on:click="goToTop"
-            v-on:mousedown="onMouseDown"
-            v-on:mouseup="onMouseUp"
-            aria-label="go-up-btn"
-            id="go-up-btn"
-            class="w-10 h-10 flex justify-center items-center rounded-full text-lg translate-x-16 opacity-0 duration-200 bg-orange-f6 lg:bg-orange-f6 text-white"
-        >
-            <Icon name="fa6-solid:angle-up"/>
-        </button>
-    </div>
+      <Icon name="lucide:chevron-up"/>
+    </button>
+  </div>
 </template>
 
 <script setup lang="ts">
-    const goToTop = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+  const bottomBarTop = useBottomBarTop();
+
+  const goToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const onGlobalScroll = () => {
+    const el = document.getElementById("go-up-btn") as HTMLButtonElement;
+    const tooltip = document.getElementById("tooltip") as HTMLDivElement;
+    const footer = document.getElementsByTagName("footer")[0];
+    const windowBottom = window.scrollY + window.innerHeight;
+
+    const isLifted = bottomBarTop.value > 0 && window.innerWidth < 1024;
+
+    if (!isLifted && windowBottom >= (document.body.offsetHeight - (footer?.offsetHeight ?? 0))) {
+      tooltip.classList.remove("fixed", "bottom-0");
+      tooltip.classList.add("absolute", "bottom-36", "lg:bottom-24");
+    } else {
+      tooltip.classList.remove("absolute", "bottom-36", "lg:bottom-24");
+      tooltip.classList.add("fixed", "bottom-0");
     }
 
-    const onMouseDown = (e: MouseEvent) => {
-        const el = e.currentTarget as HTMLButtonElement;
-        el.classList.remove("lg:bg-orange-f6");
-        el.classList.add("lg:bg-orange-f3");
+    if (window.innerHeight <= window.scrollY) {
+      el.classList.remove("translate-x-16", "opacity-0", "invisible");
+    } else {
+      el.classList.add("translate-x-16", "opacity-0", "invisible");
     }
+  }
 
-    const onMouseUp = (e: MouseEvent) => {
-        const el = e.currentTarget as HTMLButtonElement;
-        el.classList.remove("lg:bg-orange-f3");
-        el.classList.add("lg:bg-orange-f6");
-    }
+  onMounted(() => {
+    window.addEventListener("scroll", onGlobalScroll);
+  });
 
-    const onGlobalMouseUp = () => {
-        const el = document.getElementById("go-up-btn") as HTMLButtonElement;
-        el.classList.remove("lg:bg-orange-f3");
-        el.classList.add("lg:bg-orange-f6");
-    }
-
-    const onGlobalScroll = () => {
-        const el = document.getElementById("go-up-btn") as HTMLButtonElement;
-        const tooltip = document.getElementById("tooltip") as HTMLDivElement;
-        const footer = document.getElementsByTagName("footer")[0];
-        const windowBottom = window.scrollY + window.innerHeight;
-
-        // 풋터를 만나면
-        if (windowBottom >= (document.body.offsetHeight - (footer?.offsetHeight ?? 0))) {
-            tooltip.classList.remove("fixed", "bottom-0");
-            tooltip.classList.add("absolute", "bottom-20");
-        } else {
-            tooltip.classList.remove("absolute", "bottom-20");
-            tooltip.classList.add("fixed", "bottom-0");
-        }
-
-        // 뷰포트 높이를 벗어나면
-        if (window.innerHeight <= window.scrollY) {
-            el.classList.remove("translate-x-16", "opacity-0");
-        } else {
-            el.classList.add("translate-x-16", "opacity-0");
-        }
-    }
-
-    onMounted(() => {
-        window.addEventListener("scroll", onGlobalScroll);
-        window.addEventListener("mouseup", onGlobalMouseUp);
-    });
-
-    onUnmounted(() => {
-        window.removeEventListener("scroll", onGlobalScroll);
-        window.removeEventListener("mouseup", onGlobalMouseUp);
-    });
+  onUnmounted(() => {
+    window.removeEventListener("scroll", onGlobalScroll);
+  });
 </script>

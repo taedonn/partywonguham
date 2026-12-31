@@ -1,133 +1,131 @@
 <template>
-    <div class="w-full flex justify-center px-5 lg:px-0 py-24 text-black-3">
-        <div class="w-3xl text-center">
-            <h2 class="text-2xl lg:text-3xl/9 font-bold leading-normal">
-                약속 시간 정하기!
-            </h2>
-            <h3 class="mt-5">
-                몇 명이 참석하고 언제 모일지 정해요.
-            </h3>
-            <div class="w-full flex justify-center mt-12">
-                <div class="w-72 h-12">
-                    <Button :onClick="onClick">약속 잡기</Button>
-                </div>
-            </div>
-            <div class="w-full flex justify-center">
-                <NuxtImg format="webp" src="/img/3d_running.png" alt="3D 남녀 달리기" class="w-full"/>
-            </div>
-            <div class="mt-10 lg:mt-0">
-                <h2 class="text-2xl lg:text-3xl/9 font-bold leading-normal">
-                    언제 사용하면 좋을까요?
-                </h2>
-                <div class="w-full mt-12 lg:mt-16 text-sm lg:text-base flex justify-center leading-normal">
-                    <div class="w-full max-w-fit flex flex-col gap-6 lg:gap-8 font-medium text-left">
-                        <div class="w-full flex items-end lg:items-start gap-4">
-                            <div class="w-12 h-12 lg:w-14 lg:h-14 shrink-0 rounded-full bg-blue-c overflow-hidden">
-                                <NuxtImg format="webp" loading="lazy" src="/img/3d_avatar_1.png" alt="3D 아바타 1" class="w-full"/>
-                            </div>
-                            <div class="msg relative h-fit px-6 py-3.5 rounded-full bg-blue-e before:bg-blue-e after:bg-white">
-                                약속을 단톡에서 정하기 힘들어요.
-                            </div>
-                        </div>
-                        <div class="w-full flex items-end lg:items-start gap-4">
-                            <div class="w-12 h-12 lg:w-14 lg:h-14 shrink-0 rounded-full bg-blue-c overflow-hidden">
-                                <NuxtImg format="webp" loading="lazy" src="/img/3d_avatar_2.png" alt="3D 아바타 2" class="w-full"/>
-                            </div>
-                            <div class="msg relative h-fit px-6 py-3.5 rounded-full rounded-t-full bg-blue-e before:bg-blue-e after:bg-white">
-                                모두가 가능한 시간을 한 눈에 보고 싶어요.
-                            </div>
-                        </div>
-                        <div class="w-full flex items-end lg:items-start gap-4">
-                            <div class="w-12 h-12 lg:w-14 lg:h-14 shrink-0 rounded-full bg-blue-c overflow-hidden">
-                                <NuxtImg format="webp" loading="lazy" src="/img/3d_avatar_3.png" alt="3D 아바타 3" class="w-full"/>
-                            </div>
-                            <div class="msg relative h-fit px-6 py-3.5 rounded-full bg-blue-e before:bg-blue-e after:bg-white">
-                                약속에 대한 것들만 따로 기록하고 싶어요.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="w-full mt-28 lg:mt-40">
-                <h2 class="text-2xl lg:text-3xl/9 font-bold leading-normal">
-                    어떻게 사용해요?
-                </h2>
-                <div class="w-full flex flex-col items-center text-center leading-normal mt-12 lg:mt-16">
-                    <div class="w-8 h-8 flex justify-center items-center rounded-full font-semibold bg-blue-e">1</div>
-                    <div class="mt-8">
-                        인원수, 날짜, 시간대를<br/>
-                        선택해서 일정을 만들어요.
-                    </div>
-                    <div class="w-48 h-48 lg:w-60 lg:h-60 mt-8 relative rounded-full bg-blue-e">
-                        <NuxtImg format="webp" loading="lazy" src="/img/3d_calendar.png" alt="3D 캘린더" class="w-full scale-[1.15] -translate-x-2"/>
-                    </div>
-                    <div class="w-8 mt-20 h-8 flex justify-center items-center rounded-full font-semibold bg-blue-e">2</div>
-                    <div class="mt-8">링크를 다른 사람들과 공유해요.</div>
-                    <div class="w-48 h-48 lg:w-60 lg:h-60 mt-8 relative rounded-full bg-blue-e">
-                        <NuxtImg format="webp" loading="lazy" src="/img/3d_share.png" alt="3D 공유" class="w-full scale-[1.3]  lg:-translate-x-2"/>
-                    </div>
-                    <div class="w-8 mt-20 h-8 flex justify-center items-center rounded-full font-semibold bg-blue-e">3</div>
-                    <div class="mt-8">
-                        가능한 시간을 선택해요. 선택한<br/>
-                        사람이 많은 시간대는 색이 진해져요.
-                    </div>
-                    <div class="w-48 h-48 lg:w-60 lg:h-60 mt-8 relative rounded-full bg-blue-e">
-                        <NuxtImg format="webp" loading="lazy" src="/img/3d_check.png" alt="3D 시간 체크" class="w-full scale-[1.4] -translate-x-2"/>
-                    </div>
-                    <div class="w-8 mt-20 h-8 flex justify-center items-center rounded-full font-semibold bg-blue-e">4</div>
-                    <div class="mt-8">
-                        알림 수신에 동의한 분들에 한해서<br/>
-                        인원수가 채워지면 알림을 보내요.
-                    </div>
-                    <div class="w-48 h-48 lg:w-60 lg:h-60 mt-8 relative rounded-full bg-blue-e">
-                        <NuxtImg format="webp" loading="lazy" src="/img/3d_alarm.png" alt="3D 알람" class="w-full scale-[1.4] -translate-y-2"/>
-                    </div>
-                </div>
-            </div>
-            <div class="w-full mt-28 flex flex-col items-center">
-                <h2 class="text-2xl lg:text-3xl/9 font-bold leading-normal">
-                    이제 약속을 만들어 보세요
-                </h2>
-                <h3 class="mt-5">
-                    파티원구함은 유료 결제가 없는 무료 서비스에요.
-                </h3>
-                <div class="w-full flex justify-center mt-12">
-                    <div class="w-72 h-12">
-                        <Button :onClick="onClick">약속 잡기</Button>
-                    </div>
-                </div>
-            </div>
+  <div class="w-full flex justify-center px-5 pt-12 lg:pt-20 pb-12 lg:pb-16 leading-normal break-keep text-black-3">
+    <div class="w-full max-w-3xl flex flex-col gap-20 lg:gap-32">
+      <section class="flex flex-col items-center text-center">
+        <h2 class="text-[1.75rem] lg:text-4xl font-bold leading-tight lg:leading-tight tracking-tight">
+          약속 시간 <span class="text-red-f0">정하기!</span>
+        </h2>
+        <h3 class="mt-2.5 lg:mt-3 text-[0.9375rem] lg:text-base text-gray-6">
+          링크 하나로 모두가 만날 수 있는 시간을 찾아요.
+        </h3>
+        <div class="w-full max-w-40 h-12 mt-6">
+          <Button :onClick="onClick">
+            약속 잡기
+            <Icon name="lucide:arrow-right" class="text-lg"/>
+          </Button>
         </div>
+        <div class="w-full mt-10 lg:mt-14">
+          <TimelineDemo/>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-xl lg:text-2xl font-bold leading-snug lg:leading-snug tracking-tight">
+          언제 사용하면 좋을까요?
+        </h2>
+        <ul class="mt-5 lg:mt-6 flex flex-col gap-3">
+          <li
+            v-for="talk, i in TALKS"
+            :key="talk"
+            v-bind:class="i % 2 === 0 ? 'self-start rounded-bl-md bg-gray-f' : 'self-end rounded-br-md text-white bg-red-f0'"
+            class="px-5 lg:px-6 py-3.5 lg:py-4 rounded-3xl text-sm lg:text-[0.9375rem] font-medium"
+          >
+            {{ talk }}
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-xl lg:text-2xl font-bold leading-snug lg:leading-snug tracking-tight">
+          어떻게 사용해요?
+        </h2>
+        <ol class="mt-5 lg:mt-6 p-6 lg:p-8 rounded-3xl bg-gray-f">
+          <li v-for="step, i in STEPS" :key="step.icon" class="group relative pb-8 last:pb-0 flex items-center gap-4 lg:gap-5">
+            <div class="group-last:hidden w-0.5 h-full absolute left-5.25 top-1/2 bg-red-fe"></div>
+            <div class="w-11 h-11 relative shrink-0 flex justify-center items-center rounded-2xl text-xl text-red-f0 bg-red-fe">
+              <Icon v-bind:name="step.icon"/>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-red-f0">{{ i + 1 }}단계</div>
+              <p class="mt-0.5 text-sm lg:text-[0.9375rem] font-semibold">{{ step.text }}</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 class="text-xl lg:text-2xl font-bold leading-snug lg:leading-snug tracking-tight">
+          이런 점이 편해요
+        </h2>
+        <ul class="mt-5 lg:mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+          <li v-for="feature in FEATURES" :key="feature.title" class="p-5 lg:p-6 rounded-3xl bg-gray-f">
+            <Icon v-bind:name="feature.icon" class="text-2xl text-red-f0"/>
+            <div class="mt-3 text-sm lg:text-[0.9375rem] font-bold">{{ feature.title }}</div>
+            <p class="mt-1 text-[0.8125rem] text-gray-6">{{ feature.text }}</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="px-6 lg:px-10 py-9 lg:py-12 relative rounded-3xl bg-gray-f overflow-hidden max-lg:text-center">
+        <div aria-hidden="true" class="hidden lg:grid absolute -right-6 -top-6 grid-cols-4 gap-2 -rotate-8 mask-l-from-40% mask-l-to-100%">
+          <div v-for="opacity, i in PATTERN" :key="i" class="w-20 h-10 rounded-lg overflow-hidden bg-surface">
+            <div v-bind:style="`opacity: ${opacity}`" class="w-full h-full bg-gray-d"></div>
+          </div>
+        </div>
+        <h2 class="relative text-xl lg:text-2xl font-bold leading-snug lg:leading-snug tracking-tight">
+          궁금한 점이 있으신가요?
+        </h2>
+        <h3 class="relative mt-1.5 text-sm lg:text-[0.9375rem] text-gray-6">
+          불편한 점이나 바라는 기능도 편하게 알려주세요.
+        </h3>
+        <div class="relative w-full max-w-40 h-12 mt-5 lg:mt-6 max-lg:mx-auto">
+          <NuxtLink to="/feedback" class="w-full h-full flex justify-center items-center gap-2.5 rounded-2xl text-[0.9375rem] font-semibold duration-200 text-surface bg-black-3 lg:hover:opacity-85">
+            문의하기
+            <Icon name="lucide:arrow-right" class="text-lg"/>
+          </NuxtLink>
+        </div>
+      </section>
     </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-    const router = useRouter();
+  import { MAX_CAPACITY, MAX_DATES } from '#shared/utils/common';
 
-    const onClick = () => {
-        router.push("/create");
-    }
+  const router = useRouter();
+
+  const TALKS = [
+    "약속을 단톡에서 정하기 힘들어요.",
+    "모두가 가능한 시간을 한 눈에 보고 싶어요.",
+    "약속에 대한 것들만 따로 기록하고 싶어요.",
+  ];
+
+  const STEPS = [
+    { icon: "lucide:calendar-days", text: "인원수, 날짜, 시간대를 선택해서 일정을 만들어요." },
+    { icon: "lucide:link", text: "링크를 다른 사람들과 공유해요." },
+    { icon: "lucide:clock", text: "가능한 시간을 선택해요. 선택한 사람이 많은 시간대는 색이 진해져요." },
+    { icon: "lucide:bell", text: "알림 수신에 동의한 분들에 한해서 인원수가 채워지면 알림을 보내요." },
+  ];
+
+  const FEATURES = [
+    { icon: "lucide:user-check", title: "가입 없이", text: "이름만 적으면 바로 참여할 수 있어요." },
+    { icon: "lucide:users", title: `최대 ${MAX_CAPACITY}명`, text: "인원수는 정하지 않아도 괜찮아요." },
+    { icon: "lucide:calendar-range", title: `최대 ${MAX_DATES}일`, text: "여러 날짜를 한 번에 고를 수 있어요." },
+    { icon: "lucide:clock", title: "한 시간 단위", text: "가능한 시간을 드래그로 선택해요." },
+    { icon: "lucide:mail-check", title: "이메일 알림", text: "인원이 모두 모이면 메일로 알려줘요." },
+    { icon: "lucide:trash", title: "자동 삭제", text: "마지막 날짜에서 30일이 지나면 지워져요." },
+  ];
+
+  const PATTERN = [
+    0, 0.3, 0, 0.3,
+    0.3, 0.6, 0.3, 0,
+    0.3, 1, 0.6, 0.3,
+    0.6, 1, 1, 0.3,
+    0, 0.6, 0.3, 0,
+    0, 0.3, 0, 0.3,
+  ];
+
+  const onClick = () => {
+    router.push("/create");
+  }
 </script>
-
-<style>
-    .msg:before {
-        content: "";
-        position: absolute;
-        z-index: 0;
-        bottom: 0;
-        left: -8px;
-        height: 50%;
-        width: 20px;
-        border-bottom-right-radius: 16px;
-    }
-    .msg:after {
-        content: "";
-        position: absolute;
-        z-index: 1;
-        bottom: 0;
-        left: -10px;
-        width: 10px;
-        height: 50%;
-        border-bottom-right-radius: 10px;
-    }
-</style>
